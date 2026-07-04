@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mayara · Consultoria de Treino</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FAF7F2;
+  --offwhite:#FFFDF8;
+  --card:#FFFFFF;
+  --border:#EDE0CC;
+  --gold:#C9973A;
+  --gold-light:#FDF5E4;
+  --gold-mid:#E8C97A;
+  --gold-dark:#8A6420;
+  --red:#C0392B;
+  --red-light:#FCEAE8;
+  --red-mid:#E8957A;
+  --red-dark:#8B2515;
+  --text:#2A1F10;
+  --text2:#6B5030;
+  --text3:#B59870;
+  --shadow:rgba(180,130,60,0.08);
+  --green:#16A34A;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto;overflow-x:hidden}
+
+#splash{position:fixed;inset:0;background:var(--offwhite);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .5s}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-mono{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;color:white;margin-bottom:16px;box-shadow:0 8px 28px rgba(201,151,58,.3)}
+.splash-name{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--text);margin-bottom:4px}
+.splash-sub{font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--text3)}
+.splash-dots{display:flex;gap:8px;margin-top:28px}
+.splash-dot{width:7px;height:7px;border-radius:50%;background:var(--border);animation:pulse 1.4s ease-in-out infinite}
+.splash-dot:nth-child(2){animation-delay:.2s}
+.splash-dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{background:var(--border)}40%{background:var(--gold-mid)}}
+
+#app{display:none;padding-bottom:82px}
+#app.visible{display:block}
+
+.header{background:var(--offwhite);border-bottom:1px solid var(--border);padding:14px 20px;position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px var(--shadow)}
+.header-brand{display:flex;align-items:center;gap:10px}
+.h-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:white}
+.h-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--text)}
+.h-sub{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:1px}
+.sync-badge{font-size:10px;color:var(--text3);display:flex;align-items:center;gap:4px}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--offwhite);border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom,0);z-index:50;box-shadow:0 -3px 14px var(--shadow)}
+.nav-btn{flex:1;padding:10px 4px 8px;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--text3);font-size:10px;font-family:'DM Sans',sans-serif;transition:color .2s}
+.nav-btn.active{color:var(--gold-dark)}
+.nav-icon{font-size:19px;line-height:1}
+
+.content{padding:16px}
+.screen{display:none}
+.screen.active{display:block}
+
+.dica-box{background:linear-gradient(135deg,var(--gold-light),var(--offwhite));border:1px solid var(--gold-mid);border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:flex-start}
+.dica-icon{width:30px;height:30px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;color:white}
+.dica-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold-dark);font-weight:600;margin-bottom:3px}
+.dica-text{font-size:13px;color:var(--text);line-height:1.5}
+
+.alert-box{background:var(--red-light);border:1px solid var(--red-mid);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--red-dark);line-height:1.5}
+.alert-box strong{font-size:11px;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:2px;font-weight:700}
+
+.week-bar{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px var(--shadow)}
+.week-nav{background:none;border:none;cursor:pointer;color:var(--gold);font-size:22px;padding:4px 10px;border-radius:8px}
+.week-nav:active{background:var(--gold-light)}
+.week-nav:disabled{color:var(--border);cursor:default}
+.week-center{text-align:center}
+.week-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em}
+.week-num{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;color:var(--text);line-height:1.1}
+
+.treino-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.t-tab{text-align:center;padding:10px 4px;border-radius:12px;font-size:11px;font-weight:600;background:var(--card);border:1.5px solid var(--border);color:var(--text3);cursor:pointer;transition:all .15s;line-height:1.3}
+.t-tab.active{background:linear-gradient(135deg,var(--gold),var(--red));border-color:transparent;color:white}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px var(--shadow)}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--text);margin-bottom:3px}
+.card-sub{font-size:12px;color:var(--text3);margin-bottom:12px}
+
+.ex-item{border-bottom:1px solid var(--border);padding:12px 0}
+.ex-item:last-child{border-bottom:none;padding-bottom:4px}
+.ex-top{display:flex;align-items:center;gap:12px}
+.ex-check{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);background:white;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;color:transparent;font-size:14px;transition:all .2s}
+.ex-check.done{background:linear-gradient(135deg,var(--gold),var(--red));border-color:transparent;color:white}
+.ex-info{flex:1}
+.ex-name{font-size:14px;font-weight:600;color:var(--text)}
+.ex-item.done-ex .ex-name{color:var(--text3);text-decoration:line-through;text-decoration-color:var(--gold-mid)}
+.ex-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.rpe-tag{display:inline-block;font-size:10px;padding:2px 6px;border-radius:8px;font-weight:600;margin-left:4px}
+.rpe-6{background:var(--gold-light);color:var(--gold-dark)}
+.rpe-7{background:#FEF9E8;color:#8A6420}
+.rpe-8{background:var(--red-light);color:var(--red-dark)}
+
+.carga-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.carga-lbl{font-size:11px;color:var(--text3);flex-shrink:0}
+.carga-ctrl{display:flex;align-items:center;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.carga-btn{width:36px;height:36px;background:var(--bg);border:none;cursor:pointer;font-size:20px;font-weight:600;color:var(--gold-dark);transition:background .15s}
+.carga-btn:active{background:var(--gold-light)}
+.carga-val{min-width:56px;text-align:center;font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--text);border-left:1px solid var(--border);border-right:1px solid var(--border);height:36px;line-height:36px;background:white}
+.carga-unit{font-size:11px;color:var(--text3)}
+
+.cardio-block{background:linear-gradient(135deg,var(--gold-light),var(--offwhite));border:1px solid var(--gold-mid);border-radius:12px;padding:12px 14px;margin-top:10px;display:flex;align-items:center;justify-content:space-between}
+.cardio-title{font-size:13px;font-weight:600;color:var(--gold-dark)}
+.cardio-sub{font-size:11px;color:var(--gold-dark);opacity:.8;margin-top:2px}
+.cardio-check{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--gold-mid);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;color:transparent;font-size:14px;transition:all .2s}
+.cardio-check.done{background:linear-gradient(135deg,var(--gold),var(--red));border-color:transparent;color:white}
+
+.extra-block{background:var(--red-light);border:1px solid var(--red-mid);border-radius:12px;padding:10px 14px;margin-top:8px}
+.extra-title{font-size:12px;font-weight:600;color:var(--red-dark)}
+.extra-sub{font-size:11px;color:var(--red-dark);opacity:.8;margin-top:2px}
+
+.finish-btn{width:100%;padding:16px;border-radius:14px;background:linear-gradient(135deg,var(--gold),var(--red));border:none;color:white;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:16px;box-shadow:0 4px 16px rgba(201,151,58,.3);transition:opacity .2s}
+.finish-btn:active{opacity:.85}
+.finish-btn:disabled{background:var(--border);color:var(--text3);box-shadow:none;cursor:default}
+
+.rpe-legend{background:linear-gradient(135deg,var(--gold-light),var(--offwhite));border:1px solid var(--gold-mid);border-radius:14px;padding:14px;margin-bottom:12px}
+.rpe-legend h4{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--gold-dark);margin-bottom:10px}
+.rpe-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:12px}
+.rpe-row:last-child{margin-bottom:0}
+.rpe-circle{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.rpe-val{font-weight:600;color:var(--text)}
+.rpe-desc{color:var(--text2);font-size:11px}
+.guia-search{background:white;border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px;margin-bottom:12px;box-shadow:0 2px 6px var(--shadow)}
+.guia-search input{border:none;outline:none;flex:1;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);background:transparent}
+.guia-item{border-bottom:1px solid var(--border);padding:13px 0}
+.guia-item:last-child{border-bottom:none}
+.guia-name{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--text);margin-bottom:8px}
+.guia-row{display:flex;gap:8px;margin-bottom:6px;align-items:flex-start}
+.guia-tag{flex-shrink:0;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:6px;margin-top:1px;white-space:nowrap}
+.tag-como{background:#EAF4EC;color:#4E7A5B}
+.tag-erro{background:var(--red-light);color:var(--red-dark)}
+.tag-dica{background:var(--gold-light);color:var(--gold-dark)}
+.guia-row p{margin:0;font-size:12.5px;line-height:1.45;color:var(--text2)}
+
+.aval-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px var(--shadow)}
+.aval-week-title{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.aval-badge{font-size:10px;padding:3px 8px;border-radius:10px;background:var(--border);color:var(--text3);font-weight:600}
+.aval-badge.filled{background:var(--gold-light);color:var(--gold-dark)}
+.aval-field{margin-bottom:14px}
+.aval-lbl{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:block}
+.aval-scale{display:flex;gap:5px}
+.aval-btn{flex:1;padding:10px 0;border-radius:8px;font-size:14px;font-weight:600;border:1.5px solid var(--border);background:white;color:var(--text3);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.aval-btn.sel{border-color:var(--gold);color:var(--gold-dark);background:var(--gold-light);text-decoration:underline;text-underline-offset:3px}
+.aval-nota{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;resize:none;outline:none;margin-bottom:12px}
+.aval-nota:focus{border-color:var(--gold-mid)}
+.aval-save{width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--red));border:none;color:white;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:opacity .2s}
+.aval-save:active{opacity:.85}
+
+.perfil-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:white;margin:0 auto 16px;box-shadow:0 4px 16px rgba(201,151,58,.25)}
+.perfil-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);font-weight:600;margin-bottom:4px}
+.perfil-val{background:var(--bg);border-radius:10px;padding:11px 13px;font-size:14px;color:var(--text);margin-bottom:10px;border:1px solid var(--border)}
+.perfil-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.perfil-item{background:var(--bg);border-radius:10px;padding:11px;text-align:center;border:1px solid var(--border)}
+.perfil-item-val{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--text)}
+.perfil-item-lbl{font-size:10px;color:var(--text3);margin-top:2px}
+.peso-row{display:flex;align-items:center;gap:8px;margin:14px 0 8px}
+.peso-lbl{font-size:12px;color:var(--text3);flex-shrink:0}
+.peso-ctrl{display:flex;align-items:center;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.peso-btn{width:38px;height:38px;background:var(--bg);border:none;cursor:pointer;font-size:20px;color:var(--gold-dark);font-weight:600}
+.peso-val{min-width:68px;text-align:center;font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--text);border-left:1px solid var(--border);border-right:1px solid var(--border);height:38px;line-height:38px;background:white}
+.peso-unit{font-size:11px;color:var(--text3)}
+.peso-save{padding:10px 20px;border-radius:10px;background:var(--gold);border:none;color:white;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:block;margin-top:8px}
+.obj-box{background:linear-gradient(135deg,var(--gold-light),var(--offwhite));border:1px solid var(--gold-mid);border-radius:12px;padding:14px;margin-top:12px}
+.obj-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold-dark);font-weight:600;margin-bottom:6px}
+.obj-text{font-size:14px;color:var(--text);line-height:1.4}
+
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:white;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-mono">M</div>
+  <div class="splash-name">Mayara</div>
+  <div class="splash-sub">Consultoria de Treino</div>
+  <div class="splash-dots">
+    <div class="splash-dot"></div><div class="splash-dot"></div><div class="splash-dot"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="header">
+    <div class="header-brand">
+      <div class="h-avatar">M</div>
+      <div>
+        <div class="h-name">Mayara</div>
+        <div class="h-sub">Consultoria de Treino</div>
+      </div>
+    </div>
+    <div class="sync-badge">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span id="sync-txt">online</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- TREINO -->
+    <div class="screen active" id="screen-treino">
+      <div class="dica-box">
+        <div class="dica-icon">✦</div>
+        <div>
+          <div class="dica-label">Dica do Treino</div>
+          <div class="dica-text">Mantenha a respiração controlada para contração do abdômen — isso melhora a maioria dos movimentos.</div>
+        </div>
+      </div>
+      <div class="alert-box">
+        <strong>💛 Atenção — TDAH e Ansiedade</strong>
+        Foque em uma série por vez. Se a mente dispersar, respire fundo antes de continuar. O treino é também um momento seu.
+      </div>
+      <div class="week-bar">
+        <button class="week-nav" id="prev-week" onclick="changeWeek(-1)">‹</button>
+        <div class="week-center">
+          <div class="week-lbl">Semana</div>
+          <div class="week-num" id="week-display">1</div>
+        </div>
+        <button class="week-nav" id="next-week" onclick="changeWeek(1)">›</button>
+      </div>
+      <div class="treino-tabs" id="treino-tabs"></div>
+      <div id="treino-body"></div>
+    </div>
+
+    <!-- GUIA -->
+    <div class="screen" id="screen-guia">
+      <div class="rpe-legend">
+        <h4>Escala de Intensidade RPE</h4>
+        <div class="rpe-row"><div class="rpe-circle" style="background:var(--gold-light);color:var(--gold-dark)">6</div><div><div class="rpe-val">RPE 6</div><div class="rpe-desc">Confortável — boa técnica sem esforço</div></div></div>
+        <div class="rpe-row"><div class="rpe-circle" style="background:#FEF9E8;color:#8A6420">7</div><div><div class="rpe-val">RPE 7</div><div class="rpe-desc">Moderadamente difícil — consegue conversar</div></div></div>
+        <div class="rpe-row"><div class="rpe-circle" style="background:var(--red-light);color:var(--red-dark)">8</div><div><div class="rpe-val">RPE 8</div><div class="rpe-desc">Difícil mas com margem — 2 reps na reserva</div></div></div>
+        <div class="rpe-row"><div class="rpe-circle" style="background:#F9EDED;color:#9B5A5A">9</div><div><div class="rpe-val">RPE 9</div><div class="rpe-desc">Quase no limite — 1 rep na reserva</div></div></div>
+        <div class="rpe-row"><div class="rpe-circle" style="background:#F5E8E8;color:#8B4040">10</div><div><div class="rpe-val">RPE 10</div><div class="rpe-desc">Esforço máximo — falha muscular</div></div></div>
+      </div>
+      <div class="guia-search"><span>🔎</span><input type="text" id="guia-search" placeholder="Buscar exercício..."></div>
+      <div class="card" id="guia-list"></div>
+    </div>
+
+    <!-- AVALIAÇÃO -->
+    <div class="screen" id="screen-aval">
+      <div id="aval-content"></div>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="screen" id="screen-perfil">
+      <div class="card">
+        <div class="perfil-avatar">M</div>
+        <div class="perfil-lbl">Nome</div>
+        <div class="perfil-val">May Costa</div>
+        <div class="perfil-lbl">Idade · Altura</div>
+        <div class="perfil-val">37 anos · 1,51 m</div>
+        <div class="perfil-lbl">Medidas iniciais</div>
+        <div class="perfil-grid">
+          <div class="perfil-item"><div class="perfil-item-val">67cm</div><div class="perfil-item-lbl">Cintura</div></div>
+          <div class="perfil-item"><div class="perfil-item-val">88cm</div><div class="perfil-item-lbl">Quadril</div></div>
+          <div class="perfil-item"><div class="perfil-item-val">51cm</div><div class="perfil-item-lbl">Coxa</div></div>
+          <div class="perfil-item"><div class="perfil-item-val">27cm</div><div class="perfil-item-lbl">Bíceps</div></div>
+        </div>
+        <div class="perfil-lbl">Observações</div>
+        <div class="perfil-val">TDAH e ansiedade — treino estruturado e focado</div>
+        <div class="peso-row">
+          <span class="peso-lbl">Peso:</span>
+          <div class="peso-ctrl">
+            <button class="peso-btn" onclick="adjPeso(-0.5)">−</button>
+            <div class="peso-val" id="peso-edit">54,0</div>
+            <button class="peso-btn" onclick="adjPeso(0.5)">+</button>
+          </div>
+          <span class="peso-unit">kg</span>
+        </div>
+        <button class="peso-save" onclick="savePeso()">💾 Salvar peso</button>
+        <div class="obj-box">
+          <div class="obj-lbl">Objetivo</div>
+          <div class="obj-text">Bem-estar · Hipertrofia ✨</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-treino" onclick="switchTab('treino')"><span class="nav-icon">⚡</span><span>Treino</span></button>
+  <button class="nav-btn" id="nav-guia" onclick="switchTab('guia')"><span class="nav-icon">📋</span><span>Guia</span></button>
+  <button class="nav-btn" id="nav-aval" onclick="switchTab('aval')"><span class="nav-icon">📊</span><span>Avaliação</span></button>
+  <button class="nav-btn" id="nav-perfil" onclick="switchTab('perfil')"><span class="nav-icon">👤</span><span>Perfil</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var FIREBASE_URL = 'https://helloradana-consultoria-default-rtdb.firebaseio.com';
+var ALUNO_ID = 'mayara';
+var state = {};
+try { state = JSON.parse(localStorage.getItem('mayara-state') || '{}'); } catch(e) { state = {}; }
+
+function saveState() {
+  state._updated = new Date().toISOString();
+  try { localStorage.setItem('mayara-state', JSON.stringify(state)); } catch(e) {}
+  fetch(FIREBASE_URL + '/alunos/' + ALUNO_ID + '/state.json', {
+    method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(state)
+  }).then(function() {
+    document.getElementById('sync-dot').style.background = 'var(--green)';
+    document.getElementById('sync-txt').textContent = 'salvo';
+    setTimeout(function() { document.getElementById('sync-txt').textContent = 'online'; }, 2000);
+  }).catch(function() {
+    document.getElementById('sync-dot').style.background = '#E57373';
+    document.getElementById('sync-txt').textContent = 'offline';
+  });
+}
+
+function loadFromFirebase(cb) {
+  fetch(FIREBASE_URL + '/alunos/' + ALUNO_ID + '/state.json')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d && d._updated && d._updated > (state._updated || '')) {
+        state = d;
+        try { localStorage.setItem('mayara-state', JSON.stringify(state)); } catch(e) {}
+      }
+      if (cb) cb();
+    }).catch(function() { if (cb) cb(); });
+}
+
+var TOTAL_WEEKS = 13;
+var currentWeek = 1;
+var currentTreino = 'A';
+var pendingAvals = {};
+var currentPeso = 54;
+
+var TREINOS = {
+  A: {
+    name: 'Treino A', focus: 'Quadríceps · Glúteos · Panturrilha',
+    cardio: 'Bike 30min — 1min tiro / 2min leve',
+    extras: [],
+    exercises: [
+      {id:'mob-a',    nome:'Mobilidade',                      series:'2', reps:'45s',  rpe:'',  obj:'Articulações', carga:false},
+      {id:'agach-b',  nome:'Agachamento c/ Barra',            series:'4', reps:'10',   rpe:'7', obj:'Quadríceps · glúteo · core', carga:true},
+      {id:'agach-t',  nome:'Agachamento Taça',                series:'4', reps:'10',   rpe:'8', obj:'Quadríceps · glúteos · postura', carga:true},
+      {id:'agach-s',  nome:'Agachamento Sumo',                series:'3', reps:'10',   rpe:'8', obj:'Glúteos · adutores · posteriores', carga:true},
+      {id:'bulgaro',  nome:'Búlgaro',                         series:'3', reps:'8',    rpe:'6', obj:'Glúteos · quadríceps · equilíbrio', carga:true},
+      {id:'agach-l',  nome:'Agachamento Lateral',             series:'3', reps:'8',    rpe:'6', obj:'Glúteos · adutores', carga:true},
+      {id:'pant',     nome:'Panturrilha',                     series:'3', reps:'15',   rpe:'8', obj:'Panturrilhas', carga:true}
+    ]
+  },
+  B: {
+    name: 'Treino B', focus: 'Costas · Tríceps',
+    cardio: 'Bike em casa 30min — 1min tiro / 2min leve',
+    extras: [],
+    exercises: [
+      {id:'mob-b',    nome:'Mobilidade',                      series:'2', reps:'45s',  rpe:'',  obj:'Articulações', carga:false},
+      {id:'remada-c', nome:'Remada Curvada',                  series:'4', reps:'10',   rpe:'7', obj:'Costas · posterior ombro · bíceps', carga:true},
+      {id:'remada-u', nome:'Remada Unilateral',               series:'4', reps:'10',   rpe:'7', obj:'Dorsais e estabilidade', carga:true},
+      {id:'crucif-h', nome:'Crucifixo Inverso c/ Halter',     series:'3', reps:'10',   rpe:'6', obj:'Deltoide posterior · costas superiores', carga:true},
+      {id:'tri-coice',nome:'Tríceps Coice c/ Halter',         series:'3', reps:'10',   rpe:'7', obj:'Tríceps — biset com Francês', carga:true},
+      {id:'tri-franc',nome:'Tríceps Francês',                 series:'3', reps:'10',   rpe:'7', obj:'Tríceps cabeça longa — biset com Coice', carga:true}
+    ]
+  },
+  C: {
+    name: 'Treino C', focus: 'Glúteos · Posterior · Equilíbrio',
+    cardio: 'Bike em casa 30min — 1min tiro / 2min leve',
+    extras: ['Seq. de Band — 2x15 · Glúteos (vídeo)'],
+    exercises: [
+      {id:'mob-c',    nome:'Mobilidade',                      series:'2', reps:'45s',   rpe:'',  obj:'Articulações', carga:false},
+      {id:'elev-p',   nome:'Elevação Pélvica',                series:'3', reps:'10',    rpe:'8', obj:'Glúteos e posteriores', carga:true},
+      {id:'elev-pu',  nome:'Elevação Pélvica Unilateral',     series:'3', reps:'10',    rpe:'6', obj:'Glúteos e estabilidade do quadril', carga:true},
+      {id:'afundo',   nome:'Afundo',                          series:'3', reps:'10',    rpe:'7', obj:'Glúteos · quadríceps · equilíbrio', carga:true},
+      {id:'stiff',    nome:'Stiff',                           series:'3', reps:'10',    rpe:'6', obj:'Posterior de coxa · glúteos · lombar', carga:true},
+      {id:'stepup',   nome:'Step Up',                         series:'3', reps:'10',    rpe:'6', obj:'Glúteos · quadríceps · equilíbrio', carga:true}
+    ]
+  },
+  D: {
+    name: 'Treino D', focus: 'Ombros · Bíceps',
+    cardio: 'Bike em casa 30min — 1min tiro / 2min leve',
+    extras: ['Abdominal — 3 séries (dia sim dia não)'],
+    exercises: [
+      {id:'mob-d',    nome:'Mobilidade',                      series:'2', reps:'45s',   rpe:'',  obj:'Articulações', carga:false},
+      {id:'flexao',   nome:'Flexão de Braço',                 series:'3', reps:'5',     rpe:'',  obj:'Peitoral · tríceps · core', carga:false},
+      {id:'seq-ombo', nome:'Sequência de Ombro',              series:'3', reps:'8 cada',rpe:'6', obj:'Deltóides completos (5 exercícios em série)', carga:true},
+      {id:'rosca-alt',nome:'Rosca Alternada',                 series:'3', reps:'10',    rpe:'7', obj:'Bíceps', carga:true},
+      {id:'rosca-21', nome:'Rosca 21',                        series:'3', reps:'21',    rpe:'7', obj:'Bíceps e resistência', carga:true}
+    ]
+  }
+};
+
+var GUIA_DATA = [
+  {nome:'Mobilidade', como:'Realize movimentos lentos e controlados buscando amplitude sem compensação.', erro:'Fazer rápido com pouca amplitude.', dica:'Priorize qualidade do movimento e não velocidade.'},
+  {nome:'Agachamento c/ Barra', como:'Barra apoiada sobre o trapézio. Pés na largura dos ombros. Desça flexionando quadris e joelhos até amplitude confortável e suba empurrando o chão.', erro:'Arredondar a lombar / joelhos fechados / perda de equilíbrio.', dica:'Peito aberto e abdômen firme.'},
+  {nome:'Agachamento Taça', como:'Segure um halter junto ao peito. Afaste os pés na largura de 1 passo. Sente o quadril para trás e retorne com coluna neutra.', erro:'Deixar o halter afastar do corpo / levantar os calcanhares.', dica:'Mantenha o peso próximo ao peito e cotovelos para baixo.'},
+  {nome:'Agachamento Sumo', como:'Afaste bem os pés e mantenha as pontas para fora. Sente o quadril para trás durante a descida.', erro:'Deixar o joelho fechar ou perder postura da coluna.', dica:'Abra os joelhos acompanhando a linha dos pés. Coluna inclinada e peito aberto.'},
+  {nome:'Búlgaro', como:'Apoie um pé atrás de um banco. Desça flexionando a perna da frente jogando o quadril para trás. Retorne fazendo força com o calcanhar.', erro:'Empurrar com a perna traseira / joelhos ultrapassar a linha do pé.', dica:'Concentre a força na perna da frente e intensione o glúteo para subir.'},
+  {nome:'Agachamento Lateral', como:'Dê um passo para o lado. Sinta o quadril sobre a perna que flexiona enquanto a outra permanece estendida. Retorne.', erro:'Levantar os calcanhares / inclinar demais o tronco.', dica:'Empurre o quadril para trás antes de dobrar o joelho.'},
+  {nome:'Panturrilha', como:'Em uma escada ou banco estável, eleve os calcanhares até a máxima contração. Segure 2 segundos e desça controlado até alongar.', erro:'Fazer com impulso / rápido e pouca amplitude.', dica:'Pense em subir o mais alto possível e descer devagar.'},
+  {nome:'Remada Curvada', como:'Incline o tronco mantendo a coluna neutra e puxe a barra ou halteres em direção ao abdômen fechando as escápulas.', erro:'Curvar a lombar / puxar com os braços apenas.', dica:'Mantenha a cabeça alinhada com o tronco. Apoiar a bunda na parede ajuda na estabilidade.'},
+  {nome:'Remada Unilateral', como:'Apoie a mão num banco. Mantenha a coluna neutra e puxe o halter em direção ao quadril.', erro:'Girar o tronco durante a subida.', dica:'Imagine colocar o cotovelo no bolso de trás da calça.'},
+  {nome:'Crucifixo Inverso c/ Halter', como:'Tronco inclinado, braços semi flexionados. Abra os braços até alinhar aos ombros com a cabeça alinhada ao tronco.', erro:'Dar impulso ou elevar os ombros.', dica:'Apoiar a bunda na parede dá mais estabilidade. Use a respiração para estabilizar o tronco.'},
+  {nome:'Tríceps Coice c/ Halter', como:'Incline o corpo, mantenha o braço fixo ao lado do corpo e estenda o cotovelo.', erro:'Mexer o ombro durante a execução.', dica:'Só o antebraço deve se movimentar.'},
+  {nome:'Tríceps Francês', como:'Segure o halter acima da cabeça. Flexione apenas os cotovelos e estenda novamente para cima.', erro:'Abrir muito os cotovelos ou arquear a lombar.', dica:'Mantenha os cotovelos apontados para frente e abdômen firme.'},
+  {nome:'Elevação Pélvica', como:'Encaixe as escápulas em um banco. Pés firmes no chão. Empurre o chão com o calcanhar e eleve o quadril para cima.', erro:'Subir usando lombar / movimento pélvico / afastar demais os pés.', dica:'Contrair os glúteos no pico.'},
+  {nome:'Elevação Pélvica Unilateral', como:'Um pé apoiado no chão e outro elevado. Eleve o quadril mantendo-o alinhado.', erro:'Deixar o quadril girar.', dica:'Contrair o glúteo antes de iniciar cada repetição.'},
+  {nome:'Afundo', como:'Dê um passo à frente ou atrás. Desça até aproximadamente 90 graus e retorne.', erro:'Inclinar excessivamente o tronco / joelho colapsar para dentro / ultrapassar a linha do pé.', dica:'Mantenha o peso distribuído no pé da frente.'},
+  {nome:'Stiff', como:'Segure halteres ou barra. Empurre o quadril para trás mantendo joelhos levemente flexionados e retorne.', erro:'Arredondar a coluna ou transformar em agachamento.', dica:'O quadril vai para trás e os pesos deslizam próximos às pernas.'},
+  {nome:'Step Up', como:'Suba empurrando um banco apoiando todo o pé e estenda até ficar em pé. Desça controlado com a coluna mais flexionada.', erro:'Impulsionar com a perna que está embaixo / ultrapassar o joelho da linha do pé.', dica:'Foco principalmente com a perna que está sobre o banco.'},
+  {nome:'Flexão de Braço', como:'Corpo alinhado, mãos na largura dos ombros, cotovelos levemente inclinados para trás.', erro:'Encolher ombros / deixar o quadril cair / abrir demais os cotovelos.', dica:'Core ativo. Inspira pra subir, expira pra descer encaixando o abdômen. Contrair glúteo.'},
+  {nome:'Sequência de Ombro', como:'5 exercícios em série com 10s entre cada um: Elevação Lateral → Elevação Frontal → Shoulder Cars → Desenvolvimento Arnold → Crucifixo Inverso. Descanso de 2min entre as séries.', erro:'Elevar os ombros ou usar balanço corporal.', dica:'Prefira menos carga e mais controle. Concentre-se em sentir cada músculo.'},
+  {nome:'Rosca Alternada', como:'Flexione um cotovelo por vez mantendo o braço próximo ao corpo e desça lentamente.', erro:'Balançar o tronco para ajudar.', dica:'Cotovelos fixos durante o movimento.'},
+  {nome:'Rosca 21', como:'7 repetições na metade inferior + 7 na metade superior + 7 completas sem pausa.', erro:'Perder amplitude ou usar impulso.', dica:'Controle o ritmo em todas as 21 repetições.'}
+];
+
+var METRICS = ['Frequência','Humor','Energia','Dificuldade','Dor ou desconforto','Sono','Alimentação'];
+
+function getKey(w, t, id) { return 'w' + w + '-' + t + '-' + id; }
+function getEvalKey(w) { return 'eval-w' + w; }
+
+function switchTab(tab) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'treino') renderTreino();
+  else if (tab === 'guia') renderGuia();
+  else if (tab === 'aval') renderAval();
+  else if (tab === 'perfil') renderPerfil();
+}
+
+function changeWeek(d) {
+  currentWeek = Math.max(1, Math.min(TOTAL_WEEKS, currentWeek + d));
+  document.getElementById('week-display').textContent = currentWeek;
+  document.getElementById('prev-week').disabled = currentWeek === 1;
+  document.getElementById('next-week').disabled = currentWeek === TOTAL_WEEKS;
+  renderTreino();
+}
+
+function selectTreino(t) { currentTreino = t; renderTreino(); }
+
+function renderTreino() {
+  var keys = ['A','B','C','D'];
+  var tabsHtml = '';
+  for (var i = 0; i < keys.length; i++) {
+    var t = keys[i];
+    var exList = TREINOS[t].exercises;
+    var done = 0;
+    for (var j = 0; j < exList.length; j++) {
+      if (state[getKey(currentWeek, t, exList[j].id)] && state[getKey(currentWeek, t, exList[j].id)].done) done++;
+    }
+    tabsHtml += '<button class="t-tab' + (t === currentTreino ? ' active' : '') + '" onclick="selectTreino(\'' + t + '\')">';
+    tabsHtml += TREINOS[t].name.replace('Treino ','');
+    if (done > 0) tabsHtml += '<br><span style="font-size:9px;opacity:.8">' + done + '/' + exList.length + '</span>';
+    tabsHtml += '</button>';
+  }
+  document.getElementById('treino-tabs').innerHTML = tabsHtml;
+
+  var tr = TREINOS[currentTreino];
+  var exList = tr.exercises;
+  var totalDone = 0;
+
+  var html = '<div class="card"><div class="card-title">' + tr.name + ' · Semana ' + currentWeek + '</div>';
+  html += '<div class="card-sub">' + tr.focus + ' · 1min descanso</div>';
+
+  for (var i = 0; i < exList.length; i++) {
+    var ex = exList[i];
+    var key = getKey(currentWeek, currentTreino, ex.id);
+    var exState = state[key] || {};
+    var isDone = !!exState.done;
+    var load = exState.load !== undefined ? exState.load : 0;
+    if (isDone) totalDone++;
+    var rpeHtml = ex.rpe ? '<span class="rpe-tag rpe-' + ex.rpe + '">RPE ' + ex.rpe + '</span>' : '';
+
+    html += '<div class="ex-item' + (isDone ? ' done-ex' : '') + '">';
+    html += '<div class="ex-top">';
+    html += '<div class="ex-check' + (isDone ? ' done' : '') + '" onclick="toggleDone(\'' + ex.id + '\')">' + (isDone ? '✓' : '') + '</div>';
+    html += '<div class="ex-info"><div class="ex-name">' + ex.nome + '</div>';
+    html += '<div class="ex-meta">' + ex.series + 'x' + ex.reps + rpeHtml + ' · ' + ex.obj + '</div></div></div>';
+    if (ex.carga) {
+      html += '<div class="carga-row"><span class="carga-lbl">Carga</span>';
+      html += '<div class="carga-ctrl">';
+      html += '<button class="carga-btn" onclick="adjLoad(\'' + ex.id + '\',-1)">−</button>';
+      html += '<div class="carga-val" id="cval-' + ex.id + '">' + (load > 0 ? load : '—') + '</div>';
+      html += '<button class="carga-btn" onclick="adjLoad(\'' + ex.id + '\',1)">+</button>';
+      html += '</div><span class="carga-unit">kg</span></div>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+
+  var cardioKey = getKey(currentWeek, currentTreino, 'cardio');
+  var cardioDone = state[cardioKey] && state[cardioKey].done;
+  html += '<div class="cardio-block">';
+  html += '<div><div class="cardio-title">🚴 ' + tr.cardio + '</div><div class="cardio-sub">Intervalo: 1min esforço · 2min recuperação</div></div>';
+  html += '<div class="cardio-check' + (cardioDone ? ' done' : '') + '" onclick="toggleCardio()">✓</div></div>';
+
+  for (var e = 0; e < tr.extras.length; e++) {
+    html += '<div class="extra-block"><div class="extra-title">⚡ ' + tr.extras[e] + '</div></div>';
+  }
+
+  var total = exList.length + 1;
+  var done = totalDone + (cardioDone ? 1 : 0);
+  html += '<button class="finish-btn" ' + (done === total ? '' : 'disabled') + ' onclick="showToast(\'Treino ' + currentTreino + ' finalizado! ✨\')">';
+  html += done === total ? '✨ Treino ' + currentTreino + ' Concluído!' : 'Complete todos os exercícios (' + done + '/' + total + ')';
+  html += '</button>';
+
+  document.getElementById('treino-body').innerHTML = html;
+}
+
+function toggleDone(id) {
+  var key = getKey(currentWeek, currentTreino, id);
+  if (!state[key]) state[key] = {};
+  state[key].done = !state[key].done;
+  saveState(); renderTreino();
+  if (state[key].done) showToast('Exercício concluído ✓');
+}
+
+function adjLoad(id, delta) {
+  var key = getKey(currentWeek, currentTreino, id);
+  if (!state[key]) state[key] = {};
+  var cur = parseFloat(state[key].load) || 0;
+  state[key].load = Math.max(0, Math.round((cur + delta) * 2) / 2);
+  saveState();
+  var el = document.getElementById('cval-' + id);
+  if (el) el.textContent = state[key].load > 0 ? state[key].load : '—';
+}
+
+function toggleCardio() {
+  var key = getKey(currentWeek, currentTreino, 'cardio');
+  if (!state[key]) state[key] = {};
+  state[key].done = !state[key].done;
+  saveState(); renderTreino();
+}
+
+function renderGuia() {
+  function draw(filter) {
+    var f = (filter || '').toLowerCase();
+    var items = GUIA_DATA.filter(function(g) { return g.nome.toLowerCase().indexOf(f) >= 0; });
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+      var g = items[i];
+      html += '<div class="guia-item"><div class="guia-name">' + g.nome + '</div>';
+      html += '<div class="guia-row"><span class="guia-tag tag-como">Como fazer</span><p>' + g.como + '</p></div>';
+      html += '<div class="guia-row"><span class="guia-tag tag-erro">Erro comum</span><p>' + g.erro + '</p></div>';
+      html += '<div class="guia-row"><span class="guia-tag tag-dica">Dica</span><p>' + g.dica + '</p></div>';
+      html += '</div>';
+    }
+    document.getElementById('guia-list').innerHTML = html || '<div style="text-align:center;padding:24px;color:var(--text3)">Nenhum exercício encontrado.</div>';
+  }
+  draw('');
+  document.getElementById('guia-search').oninput = function() { draw(this.value); };
+}
+
+function renderAval() {
+  var html = '';
+  for (var w = 1; w <= TOTAL_WEEKS; w++) {
+    var wkey = getEvalKey(w);
+    var data = state[wkey] || {};
+    var hasFilled = Object.keys(data).length > 0;
+    html += '<div class="aval-card">';
+    html += '<div class="aval-week-title">Semana ' + w + '<span class="aval-badge' + (hasFilled ? ' filled' : '') + '">' + (hasFilled ? '✓ Preenchida' : 'Pendente') + '</span></div>';
+    for (var m = 0; m < METRICS.length; m++) {
+      var metric = METRICS[m];
+      var mkey = metric.toLowerCase().replace(/\s/g,'_').replace(/[^a-z_]/g,'');
+      var val = data[mkey];
+      if (pendingAvals[w] && pendingAvals[w][mkey] !== undefined) val = pendingAvals[w][mkey];
+      html += '<div class="aval-field"><span class="aval-lbl">' + metric + '</span><div class="aval-scale">';
+      for (var n = 1; n <= 5; n++) {
+        var isSel = val == n;
+        html += '<button class="aval-btn' + (isSel ? ' sel' : '') + '" onclick="setPending(' + w + ',\'' + mkey + '\',' + n + ')">' + n + '</button>';
+      }
+      html += '</div></div>';
+    }
+    html += '<textarea class="aval-nota" id="nota-w' + w + '" placeholder="Nota da semana..." rows="2">' + (data.nota || '') + '</textarea>';
+    html += '<button class="aval-save" onclick="saveAval(' + w + ')">💾 Salvar Semana ' + w + '</button>';
+    html += '</div>';
+  }
+  document.getElementById('aval-content').innerHTML = html;
+}
+
+function setPending(week, mkey, val) {
+  if (!pendingAvals[week]) pendingAvals[week] = {};
+  pendingAvals[week][mkey] = val;
+  renderAval();
+}
+
+function saveAval(week) {
+  var wkey = getEvalKey(week);
+  if (!state[wkey]) state[wkey] = {};
+  if (pendingAvals[week]) {
+    var keys = Object.keys(pendingAvals[week]);
+    for (var i = 0; i < keys.length; i++) state[wkey][keys[i]] = pendingAvals[week][keys[i]];
+    delete pendingAvals[week];
+  }
+  var notaEl = document.getElementById('nota-w' + week);
+  if (notaEl) state[wkey].nota = notaEl.value;
+  saveState();
+  showToast('✓ Semana ' + week + ' salva!');
+  renderAval();
+}
+
+function renderPerfil() {
+  currentPeso = parseFloat(state.peso) || 54;
+  document.getElementById('peso-edit').textContent = currentPeso.toFixed(1).replace('.',',');
+}
+
+function adjPeso(delta) {
+  currentPeso = Math.max(30, Math.round((currentPeso + delta) * 10) / 10);
+  document.getElementById('peso-edit').textContent = currentPeso.toFixed(1).replace('.',',');
+}
+
+function savePeso() {
+  state.peso = currentPeso;
+  saveState();
+  showToast('✓ Peso: ' + currentPeso.toFixed(1).replace('.',',') + 'kg salvo');
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2200);
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    loadFromFirebase(function() {
+      document.getElementById('splash').classList.add('hide');
+      setTimeout(function() {
+        document.getElementById('app').classList.add('visible');
+        document.getElementById('prev-week').disabled = true;
+        renderTreino();
+        renderGuia();
+      }, 300);
+    });
+  }, 1400);
+});
+</script>
+</body>
+</html>
